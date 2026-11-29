@@ -800,6 +800,35 @@ async function captureStderr(run: () => Promise<void>): Promise<string> {
   return chunks.join("");
 }
 
+function readmeInstallPins(markdown: string): string[] {
+  const pins: string[] = [];
+  let heading = "";
+  let lead = "";
+  let fenced = false;
+  let rollback = false;
+  for (const line of markdown.split("\n")) {
+    if (line.trimStart().startsWith("```")) {
+      fenced = !fenced;
+      rollback = /\broll ?back\b/i.test(`${heading}\n${lead}`);
+      lead = "";
+    } else if (fenced && !rollback) {
+      pins.push(...Array.from(line.matchAll(/(?:pi-firewall-plugin@|PiFirewallPlugin@v)(\d+\.\d+\.\d+)/g), (match) => match[1]!));
+    } else if (!fenced && line.startsWith("#")) {
+      heading = line;
+      lead = "";
+    } else if (!fenced) {
+      lead += `${line}\n`;
+    }
+  }
+  return pins;
+}
+
+test("README installation commands pin the manifest version", async () => {
+  const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.deepEqual([...new Set(readmeInstallPins(readme))], [packageJson.version]);
+});
+
 test("package manifest is Pi-native, SDK-pinned, and npm-ready", async () => {
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(packageJson.name, "@silmaril-security/pi-firewall-plugin");

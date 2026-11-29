@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Pin the README npm and Git installation commands to the package version and
+  fail tests when they differ. The GitHub Releases page reports availability.
+
 ## 0.2.11
 
 - Ship [`v0.2.11`](https://github.com/Silmaril-Security/PiFirewallPlugin/releases/tag/v0.2.11)

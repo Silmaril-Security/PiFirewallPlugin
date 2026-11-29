@@ -8,8 +8,7 @@ This Pi package classifies raw user input, tool calls, tool results, and finaliz
 
 ## Install
 
-Version 0.2.11 is available in the [`v0.2.11` GitHub release](https://github.com/Silmaril-Security/PiFirewallPlugin/releases/tag/v0.2.11)
-and on npm:
+Install package version 0.2.11 from npm:
 
 ```sh
 pi install npm:@silmaril-security/pi-firewall-plugin@0.2.11
@@ -21,8 +20,9 @@ The matching immutable Git tag is `v0.2.11`:
 pi install git:github.com/Silmaril-Security/PiFirewallPlugin@v0.2.11
 ```
 
-Both installations provide the released package with
-`@silmaril-security/sdk` 0.8.2.
+Both installations provide the package with `@silmaril-security/sdk` 0.8.2.
+Check the repository's [GitHub Releases page](https://github.com/Silmaril-Security/PiFirewallPlugin/releases)
+for artifact availability.
 
 For local development or review:
 

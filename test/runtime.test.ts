@@ -800,6 +800,47 @@ async function captureStderr(run: () => Promise<void>): Promise<string> {
   return chunks.join("");
 }
 
+function readmeInstallCommands(markdown: string): string[] {
+  const commands: string[] = [];
+  let heading = "";
+  let lead = "";
+  let fenced = false;
+  let rollback = false;
+  for (const line of markdown.split("\n")) {
+    if (line.trimStart().startsWith("```")) {
+      fenced = !fenced;
+      rollback = /\broll ?back\b/i.test(`${heading}\n${lead}`);
+      lead = "";
+    } else if (fenced && !rollback && /^pi install /.test(line.trim())) {
+      commands.push(line.trim());
+    } else if (!fenced && line.startsWith("#")) {
+      heading = line;
+      lead = "";
+    } else if (!fenced) {
+      lead += `${line}\n`;
+    }
+  }
+  return commands;
+}
+
+test("README installation commands pin the manifest version", async () => {
+  const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.deepEqual(new Set(readmeInstallCommands(readme)), new Set([
+    `pi install npm:@silmaril-security/pi-firewall-plugin@${version}`,
+    `pi install git:github.com/Silmaril-Security/PiFirewallPlugin@v${version}`,
+  ]));
+});
+
+test("README install command extraction keeps whole commands and skips rollback blocks", () => {
+  const commands = [
+    "pi install npm:@silmaril-security/pi-firewall-plugin@latest",
+    "pi install git:github.com/Silmaril-Security/PiFirewallPlugin@v1.2.3-beta.1",
+  ];
+  const markdown = ["## Install", "```sh", ...commands, "```", "To roll back:", "```sh", "pi install npm:@silmaril-security/pi-firewall-plugin@1.2.2", "```"].join("\n");
+  assert.deepEqual(readmeInstallCommands(markdown), commands);
+});
+
 test("package manifest is Pi-native, SDK-pinned, and npm-ready", async () => {
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(packageJson.name, "@silmaril-security/pi-firewall-plugin");

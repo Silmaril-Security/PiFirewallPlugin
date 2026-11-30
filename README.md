@@ -8,7 +8,7 @@ This Pi package classifies raw user input, tool calls, tool results, and finaliz
 
 ## Install
 
-Install package version 0.2.11 from npm:
+Install package version 0.2.11 from npm. The README bundled in 0.2.11 still shows the 0.2.10 commands.
 
 ```sh
 pi install npm:@silmaril-security/pi-firewall-plugin@0.2.11

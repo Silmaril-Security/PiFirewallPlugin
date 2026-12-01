@@ -8,7 +8,7 @@
   unchanged.
 - Decide on the SDK result's `action`: anything other than `allow` is a policy
   candidate. The runtime previously read `prediction` from an untyped result,
-  which SDK 1.0.0 no longer returns; it now uses the SDK's `BlockResult` type.
+  which SDK 1.0.0 no longer returns. It now uses the SDK's `BlockResult` type.
   A block whose `source` is `governance` keeps its governance-policy message
   and its benign recorded prediction.
 - Record the decision's `confidence` and `severity` in local evidence when the

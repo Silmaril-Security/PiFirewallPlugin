@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.0
+
+- Upgrade the pinned Silmaril SDK to 1.0.0, which calls `/v2/classify`,
+  returns the Firewall decision instead of a score, and falls back to
+  `/classify` on deployments without the new route. Configuration is
+  unchanged.
+- Decide on the SDK result's `action`: anything other than `allow` is a policy
+  candidate. The runtime previously read `prediction` from an untyped result,
+  which SDK 1.0.0 no longer returns. It now uses the SDK's `BlockResult` type.
+  A block whose `source` is `governance` keeps its governance-policy message
+  and its benign recorded prediction.
+- Record the decision's `confidence` and `severity` in local evidence when the
+  Firewall reports a value the receipt schema knows, and stop writing
+  `modelScore` and `modelThreshold`. The event schema version and every other
+  field are unchanged.
+- Record `provenance.modelVersion` from the decision's model identifier and
+  `provenance.policyVersion` from the governance decision's policy version,
+  keeping `pi-plugin-policy-v1` for decisions without governance. Both are
+  stripped of control and format characters and cut to 128 UTF-8 bytes.
+- Map the SDK's harmful outcomes (`control_abuse`, `prompt_injection`,
+  `information_disclosure`, `system_compromise`, `service_disruption`) to
+  their local evidence consequence categories instead of `other`.
+- Report `action` and `source` in debug diagnostics in place of `prediction`.
+- Serve `/v2/classify` with a version 2 body and `/classify` with a version 1
+  body from the native acceptance classifier, and relay each route to the
+  matching customer route.
+
 ## 0.2.12
 
 - Ship a bundled README whose npm and Git installation commands install this

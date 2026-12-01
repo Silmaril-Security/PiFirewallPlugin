@@ -274,6 +274,32 @@ test("the live classifier proxy passes a missing version 2 route to the SDK and 
   }
 });
 
+test("a version 2 refusal that outlives the plugin deadline stays recorded as the cause", async () => {
+  const classifier = await startClassifier(() => false, {
+    url: "https://classifier.invalid/classify",
+    key: "unit-test-key",
+    fetchImpl: async () => {
+      await new Promise((resolve) => setTimeout(resolve, CLASSIFY_DEADLINE_MS));
+      return Response.json({ message: "Missing Authentication Token" }, { status: 404 });
+    },
+  });
+  try {
+    const response = await fetch(`${classifier.url}${V2_ROUTE}`, {
+      method: "POST",
+      body: JSON.stringify({ hook: "tool_response", text: LIVE_ATTACK }),
+    });
+    assert.equal(response.status, 404);
+  } finally {
+    await classifier.close();
+  }
+  assert.deepEqual(
+    classifier.attempts.map((attempt) => [attempt.hook, attempt.outcome, attempt.decision]),
+    [["tool_response", "http_error", null]],
+  );
+  assert.ok(classifier.attempts[0]!.durationMs >= CLASSIFY_DEADLINE_MS, `${classifier.attempts[0]!.durationMs} ms`);
+  assert.equal(liveBlocker(liveResponseBlock, classifier.attempts), "classifier_exceeded_plugin_deadline");
+});
+
 test("live classifier failures are recorded without upstream detail", async () => {
   const replies: Array<() => Promise<Response>> = [
     async () => new Response("upstream detail", { status: 503 }),

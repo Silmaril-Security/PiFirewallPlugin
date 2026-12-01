@@ -8,16 +8,16 @@ This Pi package classifies raw user input, tool calls, tool results, and finaliz
 
 ## Install
 
-Install package version 0.2.11 from npm. The README bundled in 0.2.11 still shows the 0.2.10 commands.
+Install package version 0.2.12 from npm. The README bundled in 0.2.11 shows the 0.2.10 commands, so use these instead.
 
 ```sh
-pi install npm:@silmaril-security/pi-firewall-plugin@0.2.11
+pi install npm:@silmaril-security/pi-firewall-plugin@0.2.12
 ```
 
-The matching immutable Git tag is `v0.2.11`:
+The matching immutable Git tag is `v0.2.12`:
 
 ```sh
-pi install git:github.com/Silmaril-Security/PiFirewallPlugin@v0.2.11
+pi install git:github.com/Silmaril-Security/PiFirewallPlugin@v0.2.12
 ```
 
 Both installations provide the package with `@silmaril-security/sdk` 0.8.2.

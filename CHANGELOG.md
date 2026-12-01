@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.12
 
+- Ship a bundled README whose npm and Git installation commands install this
+  package version. The README bundled in 0.2.11 pins 0.2.10.
 - Pin the README npm and Git installation commands to the package version and
   fail tests when they differ. The GitHub Releases page reports availability.
 

@@ -980,20 +980,52 @@ test("demo launcher is credential-safe", async () => {
   const openedChild = new EventEmitter() as EventEmitter & { unref(): void };
   openedChild.unref = () => undefined;
   const opened = openBrowser("https://example.com", () => openedChild as never);
+  let openedResult: boolean | undefined;
+  void opened.then((result) => { openedResult = result; });
   openedChild.emit("spawn");
+  await Promise.resolve();
+  assert.equal(openedResult, undefined);
+  openedChild.emit("close", 0, null);
   assert.equal(await opened, true);
 
   const failedChild = new EventEmitter() as EventEmitter & { unref(): void };
   failedChild.unref = () => undefined;
   const failed = openBrowser("https://example.com", () => failedChild as never);
+  failedChild.emit("spawn");
   failedChild.emit("error", new Error("missing opener"));
   assert.equal(await failed, false);
+
+  for (const [code, signal] of [[7, null], [null, "SIGTERM"]] as const) {
+    const closedChild = new EventEmitter() as EventEmitter & { unref(): void };
+    closedChild.unref = () => undefined;
+    const closed = openBrowser("https://example.com", () => closedChild as never);
+    closedChild.emit("close", code, signal);
+    assert.equal(await closed, false);
+  }
   assert.equal(await openBrowser("https://example.com", () => { throw new Error("spawn failed"); }), false);
 
   const originalArgs = process.argv;
   process.argv = ["node", "script", "--route", "--open"];
   assert.equal(optionValue("--route"), undefined);
   process.argv = originalArgs;
+});
+
+test("demo launcher fails its bounded wait", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const stalledChild = new EventEmitter() as EventEmitter & { unref(): void };
+  stalledChild.unref = () => undefined;
+
+  const opened = openBrowser("https://example.com", () => stalledChild as never);
+  t.mock.timers.tick(5_000);
+
+  assert.equal(await opened, false);
+
+  const foregroundChild = new EventEmitter() as EventEmitter & { unref(): void };
+  foregroundChild.unref = () => undefined;
+  const foreground = openBrowser("https://example.com", () => foregroundChild as never);
+  foregroundChild.emit("spawn");
+  t.mock.timers.tick(5_000);
+  assert.equal(await foreground, process.platform !== "darwin" && process.platform !== "win32");
 });
 
 test("classify metadata includes the mac computer name without an endpoint id", async () => {

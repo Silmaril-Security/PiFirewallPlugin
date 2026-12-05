@@ -4,6 +4,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const DEFAULT_DEMO_BASE_URL = "https://app.silmaril.dev";
+const LAUNCH_TIMEOUT_MS = 5_000;
 const ROUTES = { setup: "/demo/setup-complete", playground: "/demo/playground" };
 
 function hasFlag(name) {
@@ -57,15 +58,30 @@ function openerCommand(url) {
 export function openBrowser(url, spawnImpl = spawn) {
   const { command, args, options } = openerCommand(url);
   return new Promise((resolve) => {
+    let settled = false;
+    let spawned = false;
+    let timer;
+    const finish = (opened) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(opened);
+    };
+
     try {
       const child = spawnImpl(command, args, options);
-      child.once("error", () => resolve(false));
-      child.once("spawn", () => {
-        child.unref();
-        resolve(true);
+      child.once("spawn", () => { spawned = true; });
+      child.once("error", () => finish(false));
+      child.once("close", (code, signal) => {
+        finish(code === 0 && !signal);
       });
+      timer = setTimeout(() => {
+        // xdg-open may stay alive for the browser's entire foreground session.
+        finish(command === "xdg-open" && spawned);
+      }, LAUNCH_TIMEOUT_MS);
+      child.unref();
     } catch {
-      resolve(false);
+      finish(false);
     }
   });
 }
@@ -80,7 +96,10 @@ async function main() {
   const url = buildDemoUrl(process.env.SILMARIL_DEMO_BASE_URL, route);
   const status = buildDemoStatus();
   console.log(hasFlag("--json") ? JSON.stringify({ url, ...status }) : url);
-  if (hasFlag("--open") && !(await openBrowser(url))) process.exitCode = 1;
+  if (hasFlag("--open") && !(await openBrowser(url))) {
+    console.error("Could not open browser.");
+    process.exitCode = 1;
+  }
 }
 
 function isMainModule() {

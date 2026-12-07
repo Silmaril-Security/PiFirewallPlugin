@@ -50,7 +50,9 @@
   "overrides": {
     "@earendil-works/pi-coding-agent": {
       "brace-expansion": "5.0.12"
-    }
+    },
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.8"
   },
   "engines": {
     "node": ">=22.19.0"

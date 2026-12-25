@@ -20,7 +20,7 @@ export function optionValue(name) {
 
 export function normalizeBaseUrl(value) {
   const raw = String(value || "").trim() || DEFAULT_DEMO_BASE_URL;
-  const candidate = /^https?:\/\//u.test(raw) ? raw : `https://${raw}`;
+  const candidate = /^https?:\/\//iu.test(raw) ? raw : `https://${raw}`;
   const url = new URL(candidate);
   url.username = "";
   url.password = "";
@@ -37,6 +37,7 @@ export function buildDemoUrl(baseUrl, route = "setup") {
 
 export function buildDemoStatus(env = process.env) {
   return {
+    configurationSource: "environment",
     configured: Boolean(env.SILMARIL_API_KEY?.trim() && env.SILMARIL_API_URL?.trim()),
     hasApiKey: Boolean(env.SILMARIL_API_KEY?.trim()),
     apiUrlOrigin: (() => {

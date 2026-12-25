@@ -115,7 +115,7 @@ node scripts/open-playground.mjs --route playground --json
 SILMARIL_DEMO_BASE_URL="http://localhost:3001" node scripts/open-playground.mjs
 ```
 
-JSON output reports only the URL, configuration presence, API-key presence, and API origin. It never prints the key.
+The JSON report checks environment variables only. `configurationSource` is `environment`. A managed file can configure the plugin even when the launcher reports `configured: false`. The report includes the demo URL, key presence and API origin. It never prints the key.
 
 ## Development
 
